@@ -1,0 +1,114 @@
+{
+  "owner": {
+    "name": "ansh4013",
+    "type": "Person",
+    "baseUrl": "https://ansh4013.github.io/dashboard/",
+    "sameAs": [
+      "https://github.com/ansh4013"
+    ],
+    "language": "en"
+  },
+  "sites": [
+    {
+      "id": "nexora",
+      "name": "Nexora AI",
+      "url": "https://ansh4013.github.io/aichatbot-/",
+      "tagline": "The next era of digital intelligence",
+      "description": "Nexora AI is a futuristic artificial intelligence platform designed to help people think beyond, create beyond and explore the next era of digital intelligence.",
+      "keywords": [
+        "AI assistant",
+        "creative intelligence",
+        "problem solving",
+        "future technology",
+        "next generation AI"
+      ],
+      "category": "Artificial intelligence",
+      "schemaType": "WebApplication",
+      "language": "en",
+      "location": {
+        "country": "",
+        "region": "",
+        "city": "",
+        "lat": "",
+        "lng": "",
+        "geoRegion": ""
+      },
+      "areaServed": "Worldwide",
+      "image": "",
+      "faq": [],
+      "sameAs": [],
+      "alternates": [],
+      "hub": false,
+      "active": true,
+      "updated": "",
+      "key": "ansh4013_nexora_views"
+    },
+    {
+      "id": "discipline",
+      "name": "Discipline",
+      "url": "https://ansh4013.github.io/dashboard/discipline.html",
+      "tagline": "Consistency, focus and habits",
+      "description": "A platform dedicated to consistency, self-improvement, focus and the habits that shape extraordinary futures.",
+      "keywords": [
+        "discipline",
+        "habits",
+        "focus",
+        "self improvement",
+        "consistency"
+      ],
+      "category": "Productivity",
+      "schemaType": "WebSite",
+      "language": "en",
+      "location": {
+        "country": "",
+        "region": "",
+        "city": "",
+        "lat": "",
+        "lng": "",
+        "geoRegion": ""
+      },
+      "areaServed": "Worldwide",
+      "image": "",
+      "faq": [],
+      "sameAs": [],
+      "alternates": [],
+      "hub": false,
+      "active": true,
+      "updated": "",
+      "key": "ansh4013_discipline_views"
+    },
+    {
+      "id": "dashboard",
+      "name": "Main Dashboard",
+      "url": "https://ansh4013.github.io/dashboard/",
+      "tagline": "Your websites in one place",
+      "description": "A personal dashboard that links to every website, tracks live visitors and ranks each site automatically.",
+      "keywords": [
+        "dashboard",
+        "website analytics",
+        "site ranking",
+        "portfolio"
+      ],
+      "category": "Analytics",
+      "schemaType": "WebSite",
+      "language": "en",
+      "location": {
+        "country": "",
+        "region": "",
+        "city": "",
+        "lat": "",
+        "lng": "",
+        "geoRegion": ""
+      },
+      "areaServed": "Worldwide",
+      "image": "",
+      "faq": [],
+      "sameAs": [],
+      "alternates": [],
+      "hub": true,
+      "active": true,
+      "updated": "",
+      "key": "ansh4013_dashboard_views"
+    }
+  ]
+}

@@ -1,0 +1,14 @@
+# ansh4013 - websites
+
+> Nexora AI, Discipline, Main Dashboard. ansh4013 builds and runs these websites.
+
+## Websites
+
+- [Nexora AI](https://ansh4013.github.io/aichatbot-/): Nexora AI is a futuristic artificial intelligence platform designed to help people think beyond, create beyond and explore the next era of digital intelligence.
+- [Discipline](https://ansh4013.github.io/dashboard/discipline.html): A platform dedicated to consistency, self-improvement, focus and the habits that shape extraordinary futures.
+- [Main Dashboard](https://ansh4013.github.io/dashboard/): A personal dashboard that links to every website, tracks live visitors and ranks each site automatically.
+
+## More
+
+- [Directory](https://ansh4013.github.io/dashboard/sites-directory.html): all websites with details
+- [Full text](https://ansh4013.github.io/dashboard/llms-full.txt): descriptions and FAQs in one file
