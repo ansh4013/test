@@ -6,7 +6,7 @@
  * Where the list comes from (newest wins):
  *   1. analysis-sites-data.js   built by build-seo.js (published, public)
  *   2. this browser's saved list (what you just changed in sites.html)
- *   3. the 3 built-in sites below (fallback)
+ *   3. an empty list for a new workspace
  *
  * Also holds the SEO / GEO builders (meta tags, JSON-LD) so sites.html and
  * build-seo.js produce identical output.  Works in the browser and in Node.
@@ -17,48 +17,18 @@
 })(typeof self !== 'undefined' ? self : this, function (root, NODE) {
   'use strict';
 
-  var LOCAL_KEY = 'an_sites_v1';
-  var SB_KEY = 'an_sites_sb';
+  var LOCAL_KEY = 'an_sites_v2';
+  var SB_KEY = 'an_sites_sb_v2';
   var TOKEN_KEY = 'an_sites_token';
   var RESERVED = ['online'];
 
   var DEFAULT_OWNER = {
-    name: 'ansh4013',
-    type: 'Person',
-    baseUrl: 'https://ansh4013.github.io/dashboard/',
-    sameAs: ['https://github.com/ansh4013'],
+    name: 'Your organization',
+    type: 'Organization',
+    baseUrl: '',
+    sameAs: [],
     language: 'en'
   };
-
-  var DEFAULTS = [
-    {
-      id: 'nexora', name: 'Nexora AI', url: 'https://ansh4013.github.io/aichatbot-/',
-      tagline: 'The next era of digital intelligence',
-      description: 'Nexora AI is a futuristic artificial intelligence platform designed to help people think beyond, create beyond and explore the next era of digital intelligence.',
-      keywords: ['AI assistant', 'creative intelligence', 'problem solving', 'future technology', 'next generation AI'],
-      category: 'Artificial intelligence', schemaType: 'WebApplication', language: 'en',
-      location: { country: '', region: '', city: '', lat: '', lng: '', geoRegion: '' },
-      areaServed: 'Worldwide', image: '', faq: [], sameAs: [], alternates: [], hub: false, active: true
-    },
-    {
-      id: 'discipline', name: 'Discipline', url: 'https://ansh4013.github.io/dashboard/discipline.html',
-      tagline: 'Consistency, focus and habits',
-      description: 'A platform dedicated to consistency, self-improvement, focus and the habits that shape extraordinary futures.',
-      keywords: ['discipline', 'habits', 'focus', 'self improvement', 'consistency'],
-      category: 'Productivity', schemaType: 'WebSite', language: 'en',
-      location: { country: '', region: '', city: '', lat: '', lng: '', geoRegion: '' },
-      areaServed: 'Worldwide', image: '', faq: [], sameAs: [], alternates: [], hub: false, active: true
-    },
-    {
-      id: 'dashboard', name: 'Main Dashboard', url: 'https://ansh4013.github.io/dashboard/',
-      tagline: 'Your websites in one place',
-      description: 'A personal dashboard that links to every website, tracks live visitors and ranks each site automatically.',
-      keywords: ['dashboard', 'website analytics', 'site ranking', 'portfolio'],
-      category: 'Analytics', schemaType: 'WebSite', language: 'en',
-      location: { country: '', region: '', city: '', lat: '', lng: '', geoRegion: '' },
-      areaServed: 'Worldwide', image: '', faq: [], sameAs: [], alternates: [], hub: true, active: true
-    }
-  ];
 
   /* ------------------------------ helpers ------------------------------ */
   function esc(s) {
@@ -131,20 +101,20 @@
   function fileData() {
     try {
       var d = NODE ? require('./analysis-sites-data.js') : root.ANALYSIS_SITES_DATA;
-      return d && Array.isArray(d.sites) && d.sites.length ? d : null;
+      return d && Array.isArray(d.sites) ? d : null;
     } catch (e) { return null; }
   }
   function localData() {
     if (NODE) return null;
     try {
       var d = JSON.parse(root.localStorage.getItem(LOCAL_KEY) || 'null');
-      return d && Array.isArray(d.sites) && d.sites.length ? d : null;
+      return d && Array.isArray(d.sites) ? d : null;
     } catch (e) { return null; }
   }
   function load() {
     var f = fileData(), l = localData(), pick = null;
     if (f && l) pick = (l.rev || 0) > (f.rev || 0) ? l : f; else pick = f || l;
-    if (!pick) pick = { rev: 0, owner: DEFAULT_OWNER, sites: DEFAULTS };
+    if (!pick) pick = { rev: 0, owner: DEFAULT_OWNER, sites: [] };
     return {
       rev: pick.rev || 0,
       owner: Object.assign({}, DEFAULT_OWNER, pick.owner || {}),
@@ -287,7 +257,7 @@
   /* ------------------------------ Supabase (optional) ------------------------------ */
   var remote = {
     cfg: function () {
-      var c = { url: 'https://hbudhkyftxdqlwcdyotq.supabase.co', anon: '' };
+      var c = { url: '', anon: '' };
       if (NODE) return { url: process.env.SUPABASE_URL || c.url, anon: process.env.SUPABASE_ANON_KEY || '' };
       try { c = Object.assign(c, JSON.parse(root.localStorage.getItem(SB_KEY) || '{}')); } catch (e) { /* ignore */ }
       return c;
@@ -329,7 +299,7 @@
   };
 
   return {
-    DEFAULTS: DEFAULTS, DEFAULT_OWNER: DEFAULT_OWNER,
+    DEFAULTS: [], DEFAULT_OWNER: DEFAULT_OWNER,
     esc: esc, slug: slug, csv: csv, normalize: normalize, validate: validate,
     load: load, saveLocal: saveLocal, resetLocal: resetLocal,
     all: all, active: active, sites: sites, links: links, owner: owner, byId: byId, pickSiteId: pickSiteId,

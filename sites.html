@@ -246,9 +246,8 @@ a{color:var(--acc)}
     var id = a.closest('.card').dataset.id, s = sites.filter(function (x) { return x.id === id; })[0]; if (!s) return;
     if (a.dataset.act === 'edit') openForm(s);
     else if (a.dataset.act === 'snip') openSnip(s);
-    else if (a.dataset.act === 'toggle') { s.active = !s.active; s.updated = new Date().toISOString(); if (!sites.some(function (x) { return x.active; })) { s.active = true; banner('At least one website must stay active.', false); return; } persist(); syncPush(s, s.name); }
+    else if (a.dataset.act === 'toggle') { s.active = !s.active; s.updated = new Date().toISOString(); persist(); syncPush(s, s.name); }
     else if (a.dataset.act === 'del') {
-      if (sites.length <= 1) { banner('You need at least one website - add another before deleting this one.', false); return; }
       if (!confirm('Delete "' + s.name + '"?\n\nIt disappears from the ranking, dashboard, status page, live counters and search files. Its past visitor counts stay in the public counter but are no longer shown.')) return;
       sites = sites.filter(function (x) { return x.id !== id; }); persist(); syncDelete(id, s.name);
     }
@@ -273,7 +272,7 @@ a{color:var(--acc)}
     if (!AS.remote.ready()) { $('s_msg').textContent = 'Enter the project URL and anon key.'; return; }
     $('s_msg').textContent = 'Loading…';
     AS.remote.pull().then(function (rows) {
-      if (!rows.length) { $('s_msg').textContent = 'Connected, but the table is empty. Run sites.sql first (it adds your current sites).'; chips(); return; }
+      if (!rows.length) { sites = []; persist(); $('s_msg').textContent = 'Connected. Your workspace is empty; add your first website when you are ready.'; chips(); return; }
       sites = rows; persist(); $('s_msg').textContent = 'Loaded ' + rows.length + ' sites from Supabase.';
     }).catch(function (e) { $('s_msg').textContent = 'Could not load: ' + e.message + '. Did you run sites.sql?'; chips(); });
   };
@@ -291,8 +290,6 @@ a{color:var(--acc)}
   };
 
   render();
-  // if Supabase is connected, refresh from it quietly
-  if (AS.remote.ready()) AS.remote.pull().then(function (rows) { if (rows.length) { sites = rows; AS.saveLocal(sites, owner); render(); } }).catch(function () { /* offline: keep local list */ });
 })();
 </script>
 </body>

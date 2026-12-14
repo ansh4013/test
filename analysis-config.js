@@ -24,15 +24,11 @@
     emaAlpha: 0.35,        // smoothing factor for recent-traffic average
     closeRaceGap: 2,       // score gap (points) below which a race is "close"
 
-    sites: AS ? AS.sites() : [
-      { id: 'nexora',     name: 'Nexora AI',      key: 'ansh4013_nexora_views',     url: 'https://ansh4013.github.io/aichatbot-/' },
-      { id: 'discipline', name: 'Discipline',     key: 'ansh4013_discipline_views', url: 'https://ansh4013.github.io/dashboard/discipline.html' },
-      { id: 'dashboard',  name: 'Main Dashboard', key: 'ansh4013_dashboard_views',  url: 'https://ansh4013.github.io/dashboard/' }
-    ],
+    sites: AS ? AS.sites() : [],
 
     // ---- Chatbot analytics (Nexora AI) ----
     chat: {
-      siteId: AS ? AS.pickSiteId('nexora') : 'nexora',
+      siteId: AS ? AS.pickSiteId('') : '',
       topics: [['coding', 'Coding'], ['writing', 'Writing'], ['study', 'Study & learning'], ['business', 'Business & career'], ['general', 'General']],
       latencyBuckets: [['lat_1', '< 1 s', 1000], ['lat_2', '1 – 2 s', 2000], ['lat_4', '2 – 4 s', 4000], ['lat_8', '4 – 8 s', 8000], ['lat_9', '8 s +', 16000]],
       depthBuckets: [['mpc_1', '1 message'], ['mpc_2', '2 messages'], ['mpc_3_5', '3 – 5 messages'], ['mpc_6p', '6+ messages']],
@@ -43,10 +39,7 @@
     vitals: [['lcp', 'Loading (LCP)', '≤ 2.5 s'], ['cls', 'Layout shift (CLS)', '≤ 0.1'], ['inp', 'Responsiveness (INP)', '≤ 200 ms']],
 
     // How sites link to each other (feeds PageRank "authority"). from/to are site ids.
-    links: AS ? AS.links() : [
-      { from: 'dashboard', to: 'nexora' },
-      { from: 'dashboard', to: 'discipline' }
-    ],
+    links: AS ? AS.links() : [],
 
     // 'weighted' = weighted sum of metric scores
     // 'fusion'   = weighted Reciprocal Rank Fusion (merge each metric's ranking, like search engines)

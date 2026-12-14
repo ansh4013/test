@@ -1,14 +1,15 @@
-# ansh4013 - websites
+# Website workspace
 
-> Nexora AI, Discipline, Main Dashboard. ansh4013 builds and runs these websites.
+> Manage website metadata, search readiness, live analytics, rankings and operational status.
 
-## Websites
+## Website list
 
-- [Nexora AI](https://ansh4013.github.io/aichatbot-/): Nexora AI is a futuristic artificial intelligence platform designed to help people think beyond, create beyond and explore the next era of digital intelligence.
-- [Discipline](https://ansh4013.github.io/dashboard/discipline.html): A platform dedicated to consistency, self-improvement, focus and the habits that shape extraordinary futures.
-- [Main Dashboard](https://ansh4013.github.io/dashboard/): A personal dashboard that links to every website, tracks live visitors and ranks each site automatically.
+No websites are registered yet. The owner can add websites from the Site Manager.
 
-## More
+## Workspace tools
 
-- [Directory](https://ansh4013.github.io/dashboard/sites-directory.html): all websites with details
-- [Full text](https://ansh4013.github.io/dashboard/llms-full.txt): descriptions and FAQs in one file
+- [Site Manager](https://ansh4013.github.io/dashboard/sites.html)
+- [Website directory](https://ansh4013.github.io/dashboard/sites-directory.html)
+- [SEO and analytics ranking](https://ansh4013.github.io/dashboard/analysis.html)
+- [Operations workspace](https://ansh4013.github.io/dashboard/analysis-workspace.html)
+- [Service status](https://ansh4013.github.io/dashboard/analysis-status.html)

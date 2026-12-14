@@ -4,9 +4,9 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="color-scheme" content="dark light">
-<meta name="description" content="Live ranking, workspace, chatbot analytics and status for Nexora AI, Discipline and the Dashboard.">
+<meta name="description" content="Current operational status for websites connected to this workspace.">
 <meta property="og:type" content="website"><meta property="og:title" content="Analysis Status">
-<meta property="og:description" content="Live ranking, workspace, chatbot analytics and status for Nexora AI, Discipline and the Dashboard.">
+<meta property="og:description" content="Current operational status for websites connected to this workspace.">
 <meta name="twitter:card" content="summary">
 <title>Analysis Status</title>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
@@ -85,15 +85,11 @@
     emaAlpha: 0.35,        // smoothing factor for recent-traffic average
     closeRaceGap: 2,       // score gap (points) below which a race is "close"
 
-    sites: (typeof AnalysisSites !== 'undefined' ? AnalysisSites.sites() : [
-      { id: 'nexora',     name: 'Nexora AI',      key: 'ansh4013_nexora_views',     url: 'https://ansh4013.github.io/aichatbot-/' },
-      { id: 'discipline', name: 'Discipline',     key: 'ansh4013_discipline_views', url: 'https://ansh4013.github.io/dashboard/discipline.html' },
-      { id: 'dashboard',  name: 'Main Dashboard', key: 'ansh4013_dashboard_views',  url: 'https://ansh4013.github.io/dashboard/' }
-    ]),
+    sites: (typeof AnalysisSites !== 'undefined' ? AnalysisSites.sites() : []),
 
     // ---- Chatbot analytics (Nexora AI) ----
     chat: {
-      siteId: (typeof AnalysisSites !== 'undefined' ? AnalysisSites.pickSiteId('nexora') : 'nexora'),
+      siteId: (typeof AnalysisSites !== 'undefined' ? AnalysisSites.pickSiteId('') : ''),
       topics: [['coding', 'Coding'], ['writing', 'Writing'], ['study', 'Study & learning'], ['business', 'Business & career'], ['general', 'General']],
       latencyBuckets: [['lat_1', '< 1 s', 1000], ['lat_2', '1 – 2 s', 2000], ['lat_4', '2 – 4 s', 4000], ['lat_8', '4 – 8 s', 8000], ['lat_9', '8 s +', 16000]],
       depthBuckets: [['mpc_1', '1 message'], ['mpc_2', '2 messages'], ['mpc_3_5', '3 – 5 messages'], ['mpc_6p', '6+ messages']],
@@ -104,10 +100,7 @@
     vitals: [['lcp', 'Loading (LCP)', '≤ 2.5 s'], ['cls', 'Layout shift (CLS)', '≤ 0.1'], ['inp', 'Responsiveness (INP)', '≤ 200 ms']],
 
     // How sites link to each other (feeds PageRank "authority"). from/to are site ids.
-    links: (typeof AnalysisSites !== 'undefined' ? AnalysisSites.links() : [
-      { from: 'dashboard', to: 'nexora' },
-      { from: 'dashboard', to: 'discipline' }
-    ]),
+    links: (typeof AnalysisSites !== 'undefined' ? AnalysisSites.links() : []),
 
     // 'weighted' = weighted sum of metric scores
     // 'fusion'   = weighted Reciprocal Rank Fusion (merge each metric's ranking, like search engines)
@@ -150,7 +143,7 @@
   var LABEL = { ok: 'Operational', warn: 'Degraded', bad: 'Outage', none: 'No data' };
   function pctl(a, q) { if (!a.length) return null; var s = a.slice().sort(function (x, y) { return x - y; }); return s[Math.min(s.length - 1, Math.floor(q * s.length))]; }
   function render() {
-    var worst = 'ok', rows = '', incidents = [];
+    var worst = CFG.sites.length ? 'ok' : 'none', rows = '', incidents = [];
     CFG.sites.forEach(function (s) {
       var a = all(s.id), last = a[a.length - 1], lv = level(last), n = a.length, ok = a.filter(function (x) { return x.ok; }).length;
       var ms = a.filter(function (x) { return x.ok; }).map(function (x) { return x.ms; });
@@ -169,11 +162,11 @@
       a.forEach(function (x) { if (!x.ok) { if (!run) run = { s: s.name, from: x.t, to: x.t }; else run.to = x.t; } else if (run) { incidents.push(run); run = null; } });
       if (run) { run.open = true; incidents.push(run); }
     });
-    $('svcs').innerHTML = rows;
+    $('svcs').innerHTML = rows || '<p class="muted">No websites yet. <a href="./sites.html">Add a website</a> to begin monitoring service status.</p>';
     var b = $('banner'); b.className = 'banner ' + worst;
     $('bIco').textContent = worst === 'ok' ? '✓' : worst === 'warn' ? '!' : '✕';
-    $('bTitle').textContent = worst === 'ok' ? 'All systems operational' : worst === 'warn' ? 'Some systems are degraded' : 'Service disruption detected';
-    $('bSub').textContent = 'Last checked ' + new Date().toLocaleTimeString();
+    $('bTitle').textContent = worst === 'none' ? 'No websites added' : worst === 'ok' ? 'All systems operational' : worst === 'warn' ? 'Some systems are degraded' : 'Service disruption detected';
+    $('bSub').textContent = worst === 'none' ? 'Add a website from Site Manager to enable monitoring.' : 'Last checked ' + new Date().toLocaleTimeString();
     incidents.sort(function (x, y) { return y.from - x.from; });
     $('incs').innerHTML = incidents.length ? incidents.slice(0, 8).map(function (i) {
       var mins = Math.max(1, Math.round((i.to - i.from) / 60000));
@@ -181,6 +174,7 @@
     }).join('') : '<div class="muted">No incidents recorded yet.</div>';
   }
   async function run() {
+    if (!CFG.sites.length) { render(); return; }
     var res = await Promise.all(CFG.sites.map(probe));
     CFG.sites.forEach(function (s, i) { var a = store[s.id] || (store[s.id] = []); a.push(res[i]); if (a.length > 1500) a.splice(0, a.length - 1500); });
     try { localStorage.setItem(SKEY, JSON.stringify(store)); } catch (e) {}

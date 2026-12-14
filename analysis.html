@@ -4,9 +4,9 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="color-scheme" content="dark light">
-<meta name="description" content="Live ranking, workspace, chatbot analytics and status for Nexora AI, Discipline and the Dashboard.">
+<meta name="description" content="Rank and analyze websites connected to this workspace using live traffic data.">
 <meta property="og:type" content="website"><meta property="og:title" content="Analysis Ranking System">
-<meta property="og:description" content="Live ranking, workspace, chatbot analytics and status for Nexora AI, Discipline and the Dashboard.">
+<meta property="og:description" content="Rank and analyze websites connected to this workspace using live traffic data.">
 <meta name="twitter:card" content="summary">
 <title>Analysis Ranking System</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -328,15 +328,11 @@ window.addEventListener('error',function(e){var v=document.getElementById('view'
     emaAlpha: 0.35,        // smoothing factor for recent-traffic average
     closeRaceGap: 2,       // score gap (points) below which a race is "close"
 
-    sites: (typeof AnalysisSites !== 'undefined' ? AnalysisSites.sites() : [
-      { id: 'nexora',     name: 'Nexora AI',      key: 'ansh4013_nexora_views',     url: 'https://ansh4013.github.io/aichatbot-/' },
-      { id: 'discipline', name: 'Discipline',     key: 'ansh4013_discipline_views', url: 'https://ansh4013.github.io/dashboard/discipline.html' },
-      { id: 'dashboard',  name: 'Main Dashboard', key: 'ansh4013_dashboard_views',  url: 'https://ansh4013.github.io/dashboard/' }
-    ]),
+    sites: (typeof AnalysisSites !== 'undefined' ? AnalysisSites.sites() : []),
 
     // ---- Chatbot analytics (Nexora AI) ----
     chat: {
-      siteId: (typeof AnalysisSites !== 'undefined' ? AnalysisSites.pickSiteId('nexora') : 'nexora'),
+      siteId: (typeof AnalysisSites !== 'undefined' ? AnalysisSites.pickSiteId('') : ''),
       topics: [['coding', 'Coding'], ['writing', 'Writing'], ['study', 'Study & learning'], ['business', 'Business & career'], ['general', 'General']],
       latencyBuckets: [['lat_1', '< 1 s', 1000], ['lat_2', '1 – 2 s', 2000], ['lat_4', '2 – 4 s', 4000], ['lat_8', '4 – 8 s', 8000], ['lat_9', '8 s +', 16000]],
       depthBuckets: [['mpc_1', '1 message'], ['mpc_2', '2 messages'], ['mpc_3_5', '3 – 5 messages'], ['mpc_6p', '6+ messages']],
@@ -347,10 +343,7 @@ window.addEventListener('error',function(e){var v=document.getElementById('view'
     vitals: [['lcp', 'Loading (LCP)', '≤ 2.5 s'], ['cls', 'Layout shift (CLS)', '≤ 0.1'], ['inp', 'Responsiveness (INP)', '≤ 200 ms']],
 
     // How sites link to each other (feeds PageRank "authority"). from/to are site ids.
-    links: (typeof AnalysisSites !== 'undefined' ? AnalysisSites.links() : [
-      { from: 'dashboard', to: 'nexora' },
-      { from: 'dashboard', to: 'discipline' }
-    ]),
+    links: (typeof AnalysisSites !== 'undefined' ? AnalysisSites.links() : []),
 
     // 'weighted' = weighted sum of metric scores
     // 'fusion'   = weighted Reciprocal Rank Fusion (merge each metric's ranking, like search engines)
@@ -1148,7 +1141,7 @@ window.addEventListener('error',function(e){var v=document.getElementById('view'
   function renderHero(rows) {
     var ranked = rows.filter(function (r) { return r.rank; });
     var L = ranked[0], lead = $('lead');
-    if (!L) { lead.innerHTML = '<div style="grid-column:1/-1;color:var(--tx2)">No site data is reachable right now.</div>'; $('side').innerHTML = ''; return; }
+    if (!L) { lead.innerHTML = '<div style="grid-column:1/-1;color:var(--tx2)">No websites yet. <a href="./sites.html">Add a website</a> to start analyzing performance.</div>'; $('side').innerHTML = ''; return; }
     if (lead.dataset.id !== L.id || !lead.querySelector('.ring')) {
       lead.dataset.id = L.id;
       lead.innerHTML = '<div><span class="crown">👑 Current leader</span><h2 id="lName"></h2><div class="sub" id="lSub"></div>' +
@@ -1212,6 +1205,12 @@ window.addEventListener('error',function(e){var v=document.getElementById('view'
   }
   function renderBoard(rows) {
     var lb = $('lb'), first = {};
+    if (!rows.length) {
+      lb.innerHTML = '<div class="card">Your leaderboard will populate when you <a href="./sites.html">add a website</a>.</div>';
+      $('legend').innerHTML = '';
+      $('noEng').style.display = 'none';
+      return;
+    }
     Object.keys(nodes).forEach(function (id) { first[id] = nodes[id].getBoundingClientRect().top; });
     rows.forEach(function (r) {
       if (!nodes[r.id]) nodes[r.id] = buildItem(r.id);
@@ -1232,15 +1231,15 @@ window.addEventListener('error',function(e){var v=document.getElementById('view'
     var ranked = rows.filter(function (r) { return r.rank; }), n = Math.max(1, ranked.length);
     var h = '<tr><th>Site</th>' + M.map(function (k) { return '<th class="' + (state.weightsN[k.id] > 0 ? '' : 'off') + '">' + k.label + '</th>'; }).join('') + '<th>Rating</th><th>PageRank</th><th>Overall</th></tr>';
     function hm(rk, title) { return '<span class="hm' + (rk === 1 ? ' r1' : '') + '" style="--a:' + (rk ? (1 - (rk - 1) / n).toFixed(2) : 0) + '" title="' + title + '">' + (rk ? R.ordinal(rk) : '—') + '</span>'; }
-    $('matrix').innerHTML = h + ranked.map(function (r) {
+    $('matrix').innerHTML = h + (ranked.length ? ranked.map(function (r) {
       return '<tr><td>' + esc(r.name) + '</td>' + M.map(function (k) {
         return '<td class="' + (state.weightsN[k.id] > 0 ? '' : 'off') + '">' + hm(r.metricRanks[k.id], k.label + ' ' + r.scores[k.id]) + '</td>';
       }).join('') + '<td><span class="plain">' + r.eloRating + '</span></td><td><span class="plain">' + (r.pageRank * 100).toFixed(1) + '%</span></td><td>' + hm(r.rank, 'score ' + r.score) + '</td></tr>';
-    }).join('');
+    }).join('') : '<tr><td colspan="' + (M.length + 4) + '">Add websites to compare their metrics.</td></tr>');
   }
   function renderInsights(rows) {
     var ranked = rows.filter(function (r) { return r.rank; }), out = [];
-    if (!ranked.length) { $('insights').innerHTML = '<div data-i="!">No site data is reachable right now.</div>'; return; }
+    if (!ranked.length) { $('insights').innerHTML = '<div data-i="!">No website data yet. <a href="./sites.html">Add a website</a> to get recommendations.</div>'; return; }
     var lead = ranked[0];
     out.push(['★', '<b>' + esc(lead.name) + '</b> leads' + (lead.leadOver !== null ? ' by <b>' + lead.leadOver + '</b> points' : '') + ', driven by ' + (lead.strength || 'overall performance').toLowerCase() + '.']);
     ranked.slice(1).forEach(function (r, i) {
@@ -1334,6 +1333,7 @@ window.addEventListener('error',function(e){var v=document.getElementById('view'
   /* ---------- delight: live strip, ranking race, leader celebration, shortcuts ---------- */
   var FX = window.AnalysisFX, liveLast = null;
   async function pollLive() {
+    if (!CFG.sites.length) { $('liveSub').textContent = 'Add a website to see live totals'; return; }
     try {
       var res = await R.fetchMany(CFG.sites.map(function (s) { return s.key; }), {}), tot = 0, any = false;
       CFG.sites.forEach(function (s) { var v = res.values[s.key]; if (typeof v === 'number') { tot += v; any = true; } });

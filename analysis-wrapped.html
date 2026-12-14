@@ -6,7 +6,7 @@
 <meta name="color-scheme" content="dark">
 <title>Your week in review — Analysis</title>
 <meta name="description" content="A story-style recap of your week: views, top site, chatbot highlights and a shareable card.">
-<meta property="og:type" content="website"><meta property="og:title" content="Your week in review — Analysis"><meta property="og:description" content="A story-style recap of your week across Nexora AI, Discipline and the Dashboard."><meta name="twitter:card" content="summary">
+<meta property="og:type" content="website"><meta property="og:title" content="Your week in review — Analysis"><meta property="og:description" content="A story-style recap of your websites’ traffic and performance."><meta name="twitter:card" content="summary">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
 <style>
   :root{--c1:#4f8cff;--c2:#8b5cf6;--c3:#22d3ee;--tx:#f3f5ff;--tx2:rgba(243,245,255,.72);--line:rgba(255,255,255,.18);--card-solid:#10142a;--line2:rgba(160,170,255,.3)}
@@ -98,15 +98,11 @@
     emaAlpha: 0.35,        // smoothing factor for recent-traffic average
     closeRaceGap: 2,       // score gap (points) below which a race is "close"
 
-    sites: (typeof AnalysisSites !== 'undefined' ? AnalysisSites.sites() : [
-      { id: 'nexora',     name: 'Nexora AI',      key: 'ansh4013_nexora_views',     url: 'https://ansh4013.github.io/aichatbot-/' },
-      { id: 'discipline', name: 'Discipline',     key: 'ansh4013_discipline_views', url: 'https://ansh4013.github.io/dashboard/discipline.html' },
-      { id: 'dashboard',  name: 'Main Dashboard', key: 'ansh4013_dashboard_views',  url: 'https://ansh4013.github.io/dashboard/' }
-    ]),
+    sites: (typeof AnalysisSites !== 'undefined' ? AnalysisSites.sites() : []),
 
     // ---- Chatbot analytics (Nexora AI) ----
     chat: {
-      siteId: (typeof AnalysisSites !== 'undefined' ? AnalysisSites.pickSiteId('nexora') : 'nexora'),
+      siteId: (typeof AnalysisSites !== 'undefined' ? AnalysisSites.pickSiteId('') : ''),
       topics: [['coding', 'Coding'], ['writing', 'Writing'], ['study', 'Study & learning'], ['business', 'Business & career'], ['general', 'General']],
       latencyBuckets: [['lat_1', '< 1 s', 1000], ['lat_2', '1 – 2 s', 2000], ['lat_4', '2 – 4 s', 4000], ['lat_8', '4 – 8 s', 8000], ['lat_9', '8 s +', 16000]],
       depthBuckets: [['mpc_1', '1 message'], ['mpc_2', '2 messages'], ['mpc_3_5', '3 – 5 messages'], ['mpc_6p', '6+ messages']],
@@ -117,10 +113,7 @@
     vitals: [['lcp', 'Loading (LCP)', '≤ 2.5 s'], ['cls', 'Layout shift (CLS)', '≤ 0.1'], ['inp', 'Responsiveness (INP)', '≤ 200 ms']],
 
     // How sites link to each other (feeds PageRank "authority"). from/to are site ids.
-    links: (typeof AnalysisSites !== 'undefined' ? AnalysisSites.links() : [
-      { from: 'dashboard', to: 'nexora' },
-      { from: 'dashboard', to: 'discipline' }
-    ]),
+    links: (typeof AnalysisSites !== 'undefined' ? AnalysisSites.links() : []),
 
     // 'weighted' = weighted sum of metric scores
     // 'fusion'   = weighted Reciprocal Rank Fusion (merge each metric's ranking, like search engines)
@@ -863,19 +856,14 @@
   var R = window.NexoraRanking, CFG = R.config, FX = window.AnalysisFX, $ = function (id) { return document.getElementById(id); };
   var esc = function (s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
   var fmt = function (n) { return Number(n || 0).toLocaleString('en-US'); };
-  var demo = new URLSearchParams(location.search).get('demo') === '1', W = null, slides = [], idx = 0, DUR = 6500, t0 = 0, held = false, paused = false, raf = null, elapsedBefore = 0;
+  var W = null, slides = [], idx = 0, DUR = 6500, t0 = 0, held = false, paused = false, raf = null, elapsedBefore = 0;
   var WD = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
   var dowOf = function (st) { return new Date(Date.UTC(+st.slice(0, 4), +st.slice(4, 6) - 1, +st.slice(6, 8))).getUTCDay(); };
   var sum = function (a) { return a.reduce(function (t, v) { return t + (v || 0); }, 0); };
 
   /* ---------- data ---------- */
-  function demoW() {
-    var days = R.lastDays(14, Date.now()), tot = days.map(function (d, i) { return 90 + i * 9 + (i % 3) * 14; });
-    return { demo: true, days: days, total: tot, views7: sum(tot.slice(-7)), prior7: sum(tot.slice(-14, -7)), top: { name: 'Nexora AI', score: 88.3, ordinal: '1st' }, growth: { name: 'Nexora AI', pct: .62 },
-      chat: { msgs7: 612, convos7: 199, csat: .81, votes: 559, errRate: .03 }, sites: [{ name: 'Nexora AI', v: 348 }, { name: 'Discipline', v: 224 }, { name: 'Main Dashboard', v: 149 }] };
-  }
   async function build() {
-    if (demo) return demoW();
+    if (!CFG.sites.length) return null;
     var d = await R.compute({ weights: CFG.weights }), rows = d.rows.filter(function (r) { return !r.unavailable; });
     if (!rows.length) return null;
     var n = rows[0].daily.length, days = rows[0].days, tot = []; for (var i = 0; i < n; i++) tot.push(sum(rows.map(function (r) { return r.daily[i]; })));
@@ -911,12 +899,12 @@
   var pc = function (v) { return (v >= 0 ? '+' : '−') + Math.abs(Math.round(v * 100)) + '%'; };
   function makeSlides(w) {
     var S = [], range = (function () { var a = w.weekDays[0], b = w.weekDays[6], f = function (s) { return new Date(Date.UTC(+s.slice(0, 4), +s.slice(4, 6) - 1, +s.slice(6, 8))).toLocaleDateString(undefined, { month: 'short', day: 'numeric', timeZone: 'UTC' }); }; return f(a) + ' – ' + f(b); })();
-    S.push({ hue: 0, html: '<div class="k">' + range + '</div><div class="big h1">Your week<br>in review</div><div class="sub">' + (w.demo ? 'Preview with <b>demo numbers</b>. ' : '') + 'Here\'s how <b>Nexora AI, Discipline</b> and your <b>Dashboard</b> did. Tap to begin.</div>' });
+    S.push({ hue: 0, html: '<div class="k">' + range + '</div><div class="big h1">Your week<br>in review</div><div class="sub">A look at your website traffic and performance. Tap to begin.</div>' });
     S.push({ hue: 1, html: '<div class="k">Total views</div><div class="big num" id="odo" aria-live="off">0</div><div class="sub">views across all your sites in the last 7 days.</div>' + (w.wow === null ? '' : '<span class="pill ' + (w.wow >= 0 ? 'up' : 'dn') + '">' + (w.wow >= 0 ? '▲ ' : '▼ ') + pc(w.wow).slice(1) + ' vs the week before</span>'), enter: function () { FX.odometer($('odo'), 0); setTimeout(function () { FX.odometer($('odo'), w.views7); }, 250); } });
     if (w.top) S.push({ hue: 2, html: '<div class="k">Site of the week</div><div class="big h1">' + esc(w.top.name) + '</div><div class="rings"><div class="ring" id="rg"><b>' + Math.round(w.top.score) + '</b></div><div class="sub">ranked <b>' + w.top.ordinal + '</b> on the Analysis leaderboard</div></div>' + (w.sites[1] ? '<div class="sub">Next up: <b>' + esc(w.sites[1].name) + '</b> with ' + fmt(w.sites[1].v) + ' views.</div>' : ''), enter: function () { setTimeout(function () { $('rg').style.setProperty('--p', w.top.score); }, 200); } });
     if (w.busiest) S.push({ hue: 3, html: '<div class="k">Busiest day</div><div class="big h1">' + w.busiest.name + '</div><div class="sub"><b>' + fmt(w.busiest.v) + ' views</b> — your best day of the week.</div><div class="week" id="wk">' + w.week.map(function (v, i) { return '<div class="' + (i === w.busiest.i ? 'max' : '') + '"><b data-h="' + (w.busiest.v ? v / w.busiest.v * 100 : 0) + '"></b><span>' + WD[dowOf(w.weekDays[i])].slice(0, 1) + '</span></div>'; }).join('') + '</div>', enter: function () { setTimeout(function () { Array.prototype.forEach.call(document.querySelectorAll('#wk b'), function (b) { b.style.height = b.getAttribute('data-h') + '%'; }); }, 200); } });
     if (w.growth) S.push({ hue: 4, html: '<div class="k">Fastest growing</div><div class="big h1">' + esc(w.growth.name) + '</div><div class="big num" style="color:#fff">' + pc(w.growth.pct) + '</div><div class="sub">more views than the week before.</div>' });
-    if (w.chat) S.push({ hue: 5, html: '<div class="k">Chatbot highlights</div><div class="big num" id="odo2">0</div><div class="sub">messages sent to <b>Nexora AI</b> this week.</div><div class="grid2"><div class="stat"><b>' + fmt(w.chat.convos7) + '</b><span>conversations</span></div><div class="stat"><b>' + (w.chat.csat === null ? '—' : Math.round(w.chat.csat * 100) + '%') + '</b><span>' + (w.chat.votes ? 'liked the answers' : 'no ratings yet') + '</span></div></div>', enter: function () { FX.odometer($('odo2'), 0); setTimeout(function () { FX.odometer($('odo2'), w.chat.msgs7); }, 250); } });
+    if (w.chat) S.push({ hue: 5, html: '<div class="k">Interaction highlights</div><div class="big num" id="odo2">0</div><div class="sub">tracked messages this week.</div><div class="grid2"><div class="stat"><b>' + fmt(w.chat.convos7) + '</b><span>conversations</span></div><div class="stat"><b>' + (w.chat.csat === null ? '—' : Math.round(w.chat.csat * 100) + '%') + '</b><span>' + (w.chat.votes ? 'positive ratings' : 'no ratings yet') + '</span></div></div>', enter: function () { FX.odometer($('odo2'), 0); setTimeout(function () { FX.odometer($('odo2'), w.chat.msgs7); }, 250); } });
     if (w.streak >= 2) S.push({ hue: 6, html: '<div class="k">Streak</div><div class="emoji">🔥</div><div class="big num">' + w.streak + '</div><div class="sub">days in a row with visitors' + (w.streak >= w.total.length ? ' (or more!)' : '') + '.</div>' });
     S.push({ hue: 7, html: '<div class="k">This week you were</div><div class="emoji">' + w.persona[1] + '</div><div class="big h1">' + w.persona[0] + '</div><div class="sub">' + w.persona[2] + '</div>' });
     S.push({ hue: 8, final: true, html: '<div class="k">That\'s a wrap</div><div class="big h1">' + fmt(w.views7) + ' views<br>' + w.persona[1] + ' ' + esc(w.persona[0]) + '</div><div class="sub">Save your week as an image and share it.</div><div class="btns"><button class="btn" id="dl">Download image</button><button class="btn g" id="sh">Share</button><a class="btn g" href="./analysis.html">Back to ranking</a></div>', enter: function () { FX.confetti(); $('dl').onclick = function () { card(false); }; $('sh').onclick = function () { card(true); }; } });
@@ -971,7 +959,7 @@
     var y = 880; if (W.top) { t('SITE OF THE WEEK', 34, y, 700, 'rgba(255,255,255,.7)'); t(W.top.name, 96, y + 110); y += 250; }
     if (W.chat) { t('CHATBOT', 34, y, 700, 'rgba(255,255,255,.7)'); t(fmt(W.chat.msgs7) + ' messages', 96, y + 110); y += 250; }
     t('I WAS', 34, y, 700, 'rgba(255,255,255,.7)'); t(W.persona[0], 84, y + 100); t(W.persona[1], 150, y + 280);
-    t('Nexora AI · Discipline · Dashboard', 36, 1810, 600, 'rgba(255,255,255,.7)');
+    t(W.sites.slice(0, 3).map(function (s) { return s.name; }).join(' · '), 36, 1810, 600, 'rgba(255,255,255,.7)');
     c.toBlob(async function (blob) {
       var file = new File([blob], 'my-week-in-review.png', { type: 'image/png' });
       if (share && navigator.canShare && navigator.canShare({ files: [file] })) { try { await navigator.share({ files: [file], title: 'My week in review' }); return; } catch (e) { /* cancelled */ } }
@@ -980,10 +968,17 @@
   }
 
   /* ---------- boot ---------- */
+  if (!CFG.sites.length) {
+    $('loading').innerHTML = 'No websites yet. <a href="./sites.html" style="color:inherit;text-decoration:underline">Add a website</a> to start your first review.';
+    return;
+  }
   build().then(function (w) {
-    if (!w || (!w.views7 && !demo)) { demo = true; w = demoW(); }
+    if (!w || !w.views7) {
+      $('loading').innerHTML = 'No visitor data yet. Install the tracker on a website to create your first review. <a href="./sites.html" style="color:inherit;text-decoration:underline">Manage websites</a>';
+      return;
+    }
     W = derive(w); slides = makeSlides(W); wire(); mount(); $('loading').style.display = 'none'; raf = requestAnimationFrame(tick);
-  }).catch(function () { demo = true; W = derive(demoW()); slides = makeSlides(W); wire(); mount(); $('loading').style.display = 'none'; raf = requestAnimationFrame(tick); });
+  }).catch(function () { $('loading').textContent = 'Could not load website analytics. Refresh the page or check your connection.'; });
 })();
 </script>
 </body>

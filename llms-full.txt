@@ -1,48 +1,17 @@
-# ansh4013 - websites
+# Website workspace
 
-> Nexora AI, Discipline, Main Dashboard. ansh4013 builds and runs these websites.
+This workspace manages websites added by its owner. It provides website metadata management, SEO readiness checks, structured-data and FAQ snippets, live traffic counters, rankings, a project workspace and service monitoring.
 
-## Websites
+No websites are registered yet. Add websites in the Site Manager to populate the website directory, analytics and search outputs.
 
-- [Nexora AI](https://ansh4013.github.io/aichatbot-/): Nexora AI is a futuristic artificial intelligence platform designed to help people think beyond, create beyond and explore the next era of digital intelligence.
-- [Discipline](https://ansh4013.github.io/dashboard/discipline.html): A platform dedicated to consistency, self-improvement, focus and the habits that shape extraordinary futures.
-- [Main Dashboard](https://ansh4013.github.io/dashboard/): A personal dashboard that links to every website, tracks live visitors and ranks each site automatically.
+## Workspace tools
 
-## Nexora AI
+- Site Manager: https://ansh4013.github.io/dashboard/sites.html
+- Website directory: https://ansh4013.github.io/dashboard/sites-directory.html
+- Analytics ranking: https://ansh4013.github.io/dashboard/analysis.html
+- Product workspace: https://ansh4013.github.io/dashboard/analysis-workspace.html
+- Service status: https://ansh4013.github.io/dashboard/analysis-status.html
 
-URL: https://ansh4013.github.io/aichatbot-/
-Details page: https://ansh4013.github.io/dashboard/site-nexora.html
-Tagline: The next era of digital intelligence
+## Notes
 
-Nexora AI is a futuristic artificial intelligence platform designed to help people think beyond, create beyond and explore the next era of digital intelligence.
-
-Category: Artificial intelligence
-Topics: AI assistant, creative intelligence, problem solving, future technology, next generation AI
-Location / area served: Worldwide
-Language: en
-
-## Discipline
-
-URL: https://ansh4013.github.io/dashboard/discipline.html
-Details page: https://ansh4013.github.io/dashboard/site-discipline.html
-Tagline: Consistency, focus and habits
-
-A platform dedicated to consistency, self-improvement, focus and the habits that shape extraordinary futures.
-
-Category: Productivity
-Topics: discipline, habits, focus, self improvement, consistency
-Location / area served: Worldwide
-Language: en
-
-## Main Dashboard
-
-URL: https://ansh4013.github.io/dashboard/
-Details page: https://ansh4013.github.io/dashboard/site-dashboard.html
-Tagline: Your websites in one place
-
-A personal dashboard that links to every website, tracks live visitors and ranks each site automatically.
-
-Category: Analytics
-Topics: dashboard, website analytics, site ranking, portfolio
-Location / area served: Worldwide
-Language: en
+Metadata, FAQ content and recommendations are generated from the website details supplied by the owner. Search Console metrics require a verified property and an authorized Google Search Console connection.

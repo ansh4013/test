@@ -224,21 +224,14 @@ window.addEventListener('error',function(e){var v=document.getElementById('view'
     emaAlpha: 0.35,        // smoothing factor for recent-traffic average
     closeRaceGap: 2,       // score gap (points) below which a race is "close"
 
-    sites: (typeof AnalysisSites !== 'undefined' ? AnalysisSites.sites() : [
-      { id: 'nexora',     name: 'Nexora AI',      key: 'ansh4013_nexora_views',     url: 'https://ansh4013.github.io/aichatbot-/' },
-      { id: 'discipline', name: 'Discipline',     key: 'ansh4013_discipline_views', url: 'https://ansh4013.github.io/dashboard/discipline.html' },
-      { id: 'dashboard',  name: 'Main Dashboard', key: 'ansh4013_dashboard_views',  url: 'https://ansh4013.github.io/dashboard/' }
-    ]),
+    sites: (typeof AnalysisSites !== 'undefined' ? AnalysisSites.sites() : []),
 
     sources: [['direct', 'Direct'], ['search', 'Search'], ['social', 'Social'], ['github', 'GitHub'], ['email', 'Email'], ['other', 'Other']],
     devices: [['desktop', 'Desktop'], ['mobile', 'Mobile']],
     vitals: [['lcp', 'Loading (LCP)', '≤ 2.5 s'], ['cls', 'Layout shift (CLS)', '≤ 0.1'], ['inp', 'Responsiveness (INP)', '≤ 200 ms']],
 
     // How sites link to each other (feeds PageRank "authority"). from/to are site ids.
-    links: (typeof AnalysisSites !== 'undefined' ? AnalysisSites.links() : [
-      { from: 'dashboard', to: 'nexora' },
-      { from: 'dashboard', to: 'discipline' }
-    ]),
+    links: (typeof AnalysisSites !== 'undefined' ? AnalysisSites.links() : []),
 
     // 'weighted' = weighted sum of metric scores
     // 'fusion'   = weighted Reciprocal Rank Fusion (merge each metric's ranking, like search engines)
@@ -1044,7 +1037,7 @@ window.addEventListener('error',function(e){var v=document.getElementById('view'
 (function () {
   'use strict';
   var R = window.NexoraRanking, CFG = R.config, FL = window.AnalysisFlags, ALG = window.NexoraAlgorithms;
-  var KEY = 'tg_workspace_v1', TKEY = 'nexora_rank_theme_v1', DAY = 86400000;
+  var KEY = 'tg_workspace_v2', TKEY = 'nexora_rank_theme_v1', DAY = 86400000;
   var $ = function (id) { return document.getElementById(id); };
   var esc = function (s) { return String(s === undefined || s === null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
   var uid = function () { return Math.random().toString(36).slice(2, 9); };
@@ -1057,43 +1050,11 @@ window.addEventListener('error',function(e){var v=document.getElementById('view'
 
   /* ================= data ================= */
   function seed() {
-    var today = Date.now();
     return {
-      v: 1, sample: true, slo: 99.5, uptime: {},
-      okrs: [
-        { id: uid(), objective: 'Grow Nexora AI adoption', owner: 'You', quarter: 'Q4 2026', krs: [
-          { id: uid(), text: 'Nexora AI weekly views', type: 'auto', metric: 'views7', site: 'nexora', start: 0, target: 500, conf: 7 },
-          { id: uid(), text: 'Engagement rate (visits staying 30s+)', type: 'auto', metric: 'engRate', site: 'nexora', start: 0, target: 50, conf: 6 },
-          { id: uid(), text: 'Ship streaming responses to everyone', type: 'manual', start: 0, target: 100, current: 30, conf: 8 }] },
-        { id: uid(), objective: 'Make the dashboard the daily home base', owner: 'You', quarter: 'Q4 2026', krs: [
-          { id: uid(), text: 'Dashboard ranking score', type: 'auto', metric: 'score', site: 'dashboard', start: 0, target: 80, conf: 5 },
-          { id: uid(), text: 'Discipline weekly views', type: 'auto', metric: 'views7', site: 'discipline', start: 0, target: 300, conf: 6 }] }
-      ],
-      roadmap: [
-        { id: uid(), title: 'Streaming chatbot responses', product: 'nexora', lane: 'now', reach: 800, impact: 2, confidence: 80, effort: 3 },
-        { id: uid(), title: 'Supabase login with Google SSO', product: 'platform', lane: 'now', reach: 500, impact: 1, confidence: 80, effort: 2 },
-        { id: uid(), title: 'Discipline streak reminders', product: 'discipline', lane: 'next', reach: 300, impact: 2, confidence: 50, effort: 4 },
-        { id: uid(), title: 'Shareable ranking snapshots', product: 'dashboard', lane: 'next', reach: 200, impact: 1, confidence: 80, effort: 1 },
-        { id: uid(), title: 'Voice input in Nexora AI', product: 'nexora', lane: 'later', reach: 600, impact: 3, confidence: 50, effort: 8 },
-        { id: uid(), title: 'Analysis ranking page', product: 'dashboard', lane: 'done', reach: 400, impact: 2, confidence: 100, effort: 3 }
-      ],
-      sprint: { name: 'Sprint 3', start: isoDay(today - 3 * DAY), days: 10, committed: 30, done: [5, 4, 6, null, null, null, null, null, null, null] },
-      sprints: [{ name: 'Sprint 1', velocity: 21 }, { name: 'Sprint 2', velocity: 26 }],
-      experiments: [
-        { id: uid(), name: 'Chat welcome message', metric: 'Started a conversation', variants: [{ name: 'A · Short (control)', n: 1200, c: 156 }, { name: 'B · Detailed', n: 1180, c: 190 }] }
-      ],
-      flags: [
-        { key: 'streaming-responses', desc: 'Stream chatbot replies token by token', on: true, rollout: 25, env: ['prod'], owner: 'You' },
-        { key: 'bento-dashboard', desc: 'New bento dashboard layout', on: true, rollout: 100, env: ['prod', 'dev'], owner: 'You' },
-        { key: 'voice-input', desc: 'Voice input in Nexora AI', on: false, rollout: 0, env: ['dev'], owner: 'You' }
-      ],
-      decisions: [
-        { id: uid(), date: isoDay(today - 20 * DAY), title: 'Use free public counters instead of a backend', context: 'GitHub Pages has no server, but we still need view counts and rankings.', decision: 'Use a public counter API with a local cache; revisit when traffic outgrows it.', status: 'Accepted' }
-      ],
-      risks: [
-        { id: uid(), title: 'Public counter service goes down', likelihood: 3, impact: 3, owner: 'You', mitigation: 'Cached values and a visible "Cached data" status.', status: 'Open' },
-        { id: uid(), title: 'Supabase keys exposed in client code', likelihood: 2, impact: 4, owner: 'You', mitigation: 'Row Level Security on every table; anon key only.', status: 'Open' }
-      ]
+      v: 1, sample: false, slo: 99.5, uptime: {},
+      okrs: [], roadmap: [],
+      sprint: { name: '', start: isoDay(Date.now()), days: 10, committed: 0, done: [] },
+      sprints: [], experiments: [], flags: [], decisions: [], risks: []
     };
   }
   function load() { try { var s = JSON.parse(localStorage.getItem(KEY)); if (s && s.v === 1) return s; } catch (e) {} return seed(); }
@@ -2099,7 +2060,7 @@ window.addEventListener('error',function(e){var v=document.getElementById('view'
   setTimeout(pollLive, 700); setInterval(pollLive, 15000);
 
   function itemModal(i) {
-    var it = i === null ? { title: '', product: 'nexora', lane: 'next', reach: 300, impact: 1, confidence: 80, effort: 2 } : S.roadmap[i];
+    var it = i === null ? { title: '', product: CFG.sites[0] ? CFG.sites[0].id : 'platform', lane: 'next', reach: 0, impact: 1, confidence: 0, effort: 2 } : S.roadmap[i];
     modal(i === null ? 'New initiative' : 'Edit initiative', [{ name: 'title', label: 'Initiative', value: it.title, required: true },
       [{ name: 'product', label: 'Product', type: 'select', options: PRODUCTS, value: it.product }, { name: 'lane', label: 'Lane', type: 'select', options: [['now', 'Now'], ['next', 'Next'], ['later', 'Later'], ['done', 'Done']], value: it.lane }],
       [{ name: 'reach', label: 'Reach (people / quarter)', type: 'number', value: it.reach, min: 0 }, { name: 'impact', label: 'Impact', type: 'select', options: [['3', '3 · Massive'], ['2', '2 · High'], ['1', '1 · Medium'], ['0.5', '0.5 · Low'], ['0.25', '0.25 · Minimal']], value: String(it.impact) }],

@@ -212,7 +212,7 @@
   <div class="container">
     <header>
       <h1>Real-time Analysis Dashboard</h1>
-      <p>Nexora AI · Discipline · Main Dashboard</p>
+      <p>Live visitor metrics for the websites in your workspace</p>
       <div class="live-badge">LIVE COUNTERS · auto-refresh 15s</div>
     </header>
 
@@ -259,11 +259,7 @@
         <p style="margin-bottom:0.75rem;color:var(--muted);font-size:0.9rem;">
           Add this single line before the closing <code>&lt;/body&gt;</code> tag on each site.
         </p>
-        <pre id="installSnippet">&lt;!-- Nexora / Discipline tracker --&gt;
-&lt;script src="PATH-TO/tracker.js" data-site="nexora" async&gt;&lt;/script&gt;
-
-&lt;!-- For Discipline page use: data-site="discipline" --&gt;
-&lt;!-- For main dashboard use:  data-site="dashboard"  --&gt;</pre>
+        <pre id="installSnippet">Loading website tracker snippets…</pre>
         <p style="margin-top:0.9rem;font-size:0.88rem;color:var(--muted);">
           You can host <code>tracker.js</code> on the same GitHub Pages repo, on Vercel, or any CDN.
           After adding it, every page load will increment the live counters above.
@@ -352,22 +348,13 @@
 <script src="./analysis-sites.js"></script>
 <script>
     const API = 'https://countapi.mileshilliard.com/api/v1';
-    const KEYS = {
-      nexora: 'ansh4013_nexora_views',
-      discipline: 'ansh4013_discipline_views',
-      dashboard: 'ansh4013_dashboard_views',
-      online: 'ansh4013_online_ping'
-    };
+    const KEYS = { online: 'ansh4013_online_ping' };
 
     const hostOf = u => u.replace(/^https?:\/\//, '').replace(/\/$/, '');
     const esc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-    const SITES = (window.AnalysisSites
+    const SITES = window.AnalysisSites
       ? window.AnalysisSites.active().map(s => ({ id: s.id, name: s.name, key: s.key, sub: hostOf(s.url), url: s.url }))
-      : [
-      { id: 'nexora',     name: 'Nexora AI',      key: KEYS.nexora,     sub: 'ansh4013.github.io/aichatbot-' },
-      { id: 'discipline', name: 'Discipline',     key: KEYS.discipline, sub: 'Total page views' },
-      { id: 'dashboard',  name: 'Main Dashboard', key: KEYS.dashboard,  sub: 'ansh4013.github.io/dashboard' }
-    ]);
+      : [];
 
     // Automatic ranking: the site with the most views is 1st, next is 2nd, and so on.
     // Sites with equal views share the same rank. Sites with no data go last.
@@ -396,8 +383,12 @@
       <td><span class="status ok">Live</span></td>
     </tr>`).join('');
 
-    document.getElementById('gradeScale').textContent =
-      'Ranked automatically by views: the site with the most views is 1st, then 2nd, 3rd… Equal views share a rank.';
+    document.getElementById('gradeScale').textContent = SITES.length
+      ? 'Ranked automatically by views: the site with the most views is 1st, then 2nd, 3rd… Equal views share a rank.'
+      : 'No websites yet. Add one in Site Manager to start tracking visitors.';
+    document.getElementById('installSnippet').textContent = SITES.length
+      ? SITES.map(s => `<!-- ${s.name} -->\n<script src="PATH-TO/tracker.js" data-site="${s.id}" async><\/script>`).join('\n\n')
+      : 'Add a website in Site Manager to generate its tracker snippet.';
 
     async function getCount(key) {
       try {
@@ -421,15 +412,15 @@
       assignRanks(rows);
       const total = rows.reduce((t, r) => t + (typeof r.views === 'number' ? r.views : 0), 0);
 
-      document.getElementById('siteCards').innerHTML = rows.map((r, i) => {
+      document.getElementById('siteCards').innerHTML = rows.length ? rows.map((r, i) => {
         return `<div class="card">
           <h3><span class="rank-badge">#${r.rank || '—'}</span>${esc(r.name)}</h3>
           <div class="value">${fmt(r.views)}</div>
           <div class="sub">${esc(r.sub)} · ${badge(r.rank)}</div>
         </div>`;
-      }).join('');
+      }).join('') : '<div class="card"><h3>No websites yet</h3><div class="sub"><a href="./sites.html">Add a website</a> to populate analytics.</div></div>';
 
-      document.getElementById('rankBody').innerHTML = rows.map((r, i) => {
+      document.getElementById('rankBody').innerHTML = rows.length ? rows.map((r, i) => {
         const pct = total && typeof r.views === 'number' ? Math.round(r.views / total * 100) : 0;
         return `<tr>
           <td>#${r.rank || '—'}</td>
@@ -438,7 +429,7 @@
           <td class="hide-sm"><div class="bar"><i style="width:${pct}%"></i></div><span style="font-size:.72rem;color:var(--muted)">${pct}%</span></td>
           <td>${badge(r.rank)}</td>
         </tr>`;
-      }).join('');
+      }).join('') : '<tr><td colspan="5" style="color:var(--muted)">No websites to rank yet. <a href="./sites.html">Add a website</a>.</td></tr>';
     }
 
     async function refresh() {
@@ -455,8 +446,6 @@
     refresh();
     setInterval(refresh, 15000);
 
-    // Also register this dashboard visit so the counter is never completely zero
-    fetch(`${API}/hit/${KEYS.dashboard}`, { cache: 'no-store' }).catch(() => {});
   </script>
 </body>
 </html>
